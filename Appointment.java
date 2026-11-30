@@ -1,5 +1,5 @@
 public class Appointment {
-    public class Appointment {
+    
 
     // Instance Variables
     private String appointmentId;
@@ -101,6 +101,6 @@ public class Appointment {
         System.out.println("Reason: " + reason);
         System.out.println("Status: " + status);
     }
-}
+
     
 }

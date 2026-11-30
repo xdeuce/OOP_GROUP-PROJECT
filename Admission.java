@@ -94,6 +94,11 @@ public class Admission {
         System.out.println("Room changed to " + newRoomNumber);
     }
 
+    //Is Active
+    public boolean isActive() {
+        return status.equals("Admitted");
+    }   
+
     // Display Admission Information
     public void displayAdmission() {
         System.out.println("Admission ID: " + admissionId);

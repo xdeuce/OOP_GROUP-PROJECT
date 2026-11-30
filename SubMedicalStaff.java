@@ -13,9 +13,10 @@ class SubMedicalStaff extends Personnel {
         setQualification(qualification);
         setShift(shift);
     }
+
     public SubMedicalStaff(String staffID, String name, int age, String gender, String phoneNumber, double salary,
             String address, String department, String qualification, String shift) {
-        super(staffID, name, age, gender, phoneNumber, salary, address);
+        super(staffID, name, age, gender, phoneNumber, address,salary);
         setDepartment(department);
         setQualification(qualification);
         setShift(shift);
