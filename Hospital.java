@@ -9,6 +9,7 @@ public class Hospital{
     private ArrayList<InventoryItem> inventoryItems = new ArrayList<>();
     private ArrayList<Admission> admissions = new ArrayList<>();
     private ArrayList<Bill> bills = new ArrayList<>();
+    private ArrayList<Appointment> appointments = new ArrayList<>();
 
 
 
@@ -361,17 +362,140 @@ public class Hospital{
         
     }
 
-    
+    private Appointment searchAppointment(String appointmentId){
+        for (Appointment existing: appointments){
+            if (existing.getAppointmentId().equals(appointmentId)){
+                return existing;
+            }
+        }
+        return null;
+    }
+
+    private Doctor searchDoctor(String doctorId) {
+    for (Personnel member : personnels) {
+        // an ID belonging to a nurse must not count as a doctor
+        if (member instanceof Doctor && member.getPersonnelID().equals(doctorId)) {
+            return (Doctor) member;
+        }
+    }
+    return null;
+}
+
+    private boolean isDoctorBusy(String doctorId, String date, String time, String ignoredId){
+
+        for (Appointment appointment : appointments){
+            if (appointment.getDoctorId().equals(doctorId)
+                && appointment.getAppointmentDate().equals(date)
+                && appointment.getAppointmentTime().equals(time)
+                && !appointment.getStatus().equalsIgnoreCase("Cancelled")
+                && !appointment.getAppointmentId().equals(ignoredId)){
+                    return true;
+                }
+
+                
+        }
+        return false;
+    }
+
+    public Appointment scheduleAppointment(String patientId, String doctorId,
+                                       String date, String time, String reason) {
+        if (patientId == null || patientId.isBlank()) {
+            throw new IllegalArgumentException("Please enter a patient ID and try again.");
+        }
+        if (doctorId == null || doctorId.isBlank()) {
+            throw new IllegalArgumentException("Please enter a doctor ID and try again.");
+        }
+        if (date == null || date.isBlank()) {
+            throw new IllegalArgumentException("Please enter a valid date and try again.");
+        }
+        if (time == null || time.isBlank()) {
+            throw new IllegalArgumentException("Please enter a valid time and try again.");
+        }
+        if (reason == null || reason.isBlank()) {
+            throw new IllegalArgumentException("Please enter a reason for the appointment.");
+        }
+
+        
+        Patient patient = findPatient(patientId);
+
+        if (searchDoctor(doctorId) == null) {
+            throw new IllegalArgumentException("No doctor found with ID " + doctorId + ". Please check the ID and try again.");
+        }
+
+        if (isDoctorBusy(doctorId, date.trim(), time.trim(), null)) {
+            throw new IllegalArgumentException("This doctor already has an appointment at " + time.trim() + " on " + date.trim() + ". Please choose another time.");
+        }
+
+        String appointmentId = "AP-" + (appointments.size() + 1);
+        Appointment appointment = new Appointment(appointmentId, patient, doctorId, date.trim(), time.trim(), reason.trim());
+        appointments.add(appointment);
+        return appointment;
+    }
+
+    public ArrayList<Appointment> getAppointmentsByDoctor(String doctorId){
+
+        if (doctorId == null || doctorId.isBlank()) {
+            throw new IllegalArgumentException("Please enter a doctor ID and try again.");
+        }
+
+        if (searchDoctor(doctorId) == null){
+            throw new IllegalArgumentException("No doctor found with this ID " + doctorId + "Please check the ID and try again.");
+        }
+
+        ArrayList<Appointment> results = new ArrayList<>();
+        for (Appointment existing : appointments){
+            if (existing.getDoctorId().equals(doctorId)){
+                results.add(existing);
+            }
+        }
+        return results;
+
+    }
+
+    public boolean cancelAppointment(String appointmentId) {
+        if (appointmentId == null || appointmentId.isBlank()) {
+            throw new IllegalArgumentException("Please enter an appointment ID and try again.");
+        }
+        Appointment appointment = searchAppointment(appointmentId);
+        if (appointment == null) {
+            throw new IllegalArgumentException("No appointment found with ID " + appointmentId + ". Please check the ID and try again.");
+        }
+        
+        if (appointment.getStatus().equalsIgnoreCase("Cancelled")) {
+            throw new IllegalArgumentException("This appointment has already been cancelled.");
+        }
+        appointment.cancelAppointment();
+        return true;
+
+    }
+
+    public boolean rescheduleAppointment(String appointmentId, String newDate, String newTime){
+        if (newDate == null || newDate.isBlank()) {
+            throw new IllegalArgumentException("Please enter a valid date and try again.");
+        }
+        if (newTime == null || newTime.isBlank()) {
+            throw new IllegalArgumentException("Please enter a valid time and try again.");
+        }
+        if (appointmentId == null || appointmentId.isBlank()) {
+            throw new IllegalArgumentException("Please enter an appointment ID and try again.");
+        }
+
+        Appointment appointment = searchAppointment(appointmentId);
+        
+        if (appointment.getStatus().equalsIgnoreCase("Cancelled")) {
+            throw new IllegalArgumentException("A cancelled appointment cannot be rescheduled. Please book a new one.");
+        }
+
+        if (isDoctorBusy(appointment.getDoctorId(), newDate.trim(), newTime.trim(), appointmentId)) {
+            throw new IllegalArgumentException("This doctor already has an appointment at " + newTime.trim() + " on " + newDate.trim() + ". Please choose another time.");
+        }
+        appointment.rescheduleAppointment(newDate.trim(), newTime.trim());
+        return true;
+
+    }
+        
 
 
-
-
-
-
-
-
-
-    
     
     
 
