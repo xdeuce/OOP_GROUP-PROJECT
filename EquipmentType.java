@@ -1,0 +1,8 @@
+ public enum EquipmentType {
+    PPE,
+    PATIENT_EQUIPMENT,
+    CLEANING_EQUIPMENT,
+    DIAGNOSTIC_EQUIPMENT,
+    SURGICAL_EQUIPMENT,
+    OTHER
+} 
